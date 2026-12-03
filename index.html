@@ -71,14 +71,14 @@ input{height:39px;border-radius:8px;font-size:14px}
       <div class="field"><label for="sequencia">Sequência</label><input id="sequencia" inputmode="numeric" placeholder="ex: 3"></div>
       <div class="field"><label for="final">Final do lote</label><input id="final" placeholder="ex: 001"></div>
       <div class="field"><label for="amostra">Peso da amostra (g)</label><input id="amostra" inputmode="decimal" placeholder="ex: 179,7"></div>
-      <div class="field"><label for="pme">PME / peso do lote (g)</label><input id="pme" readonly placeholder="Calculado pelo peso da amostra * 5"><div class="hint">Preenchido automaticamente pelo peso da amostra.</div></div>
+      <div class="field"><label for="pme">PME / peso do lote (Kg)</label><input id="pme" readonly placeholder="Calculado pelo peso da amostra"><div class="hint">Preenchido automaticamente pelo peso da amostra.</div></div>
       <div class="field"><label for="campo">Campo</label><input id="campo" inputmode="numeric" placeholder="ex: 121"></div>
     </div>
 
     <details class="more-fields">
       <summary>Outras informações do lote</summary>
       <div class="fields extra-fields">
-        <div class="field"><label for="categoria">Categoria</label><input id="categoria" value="ex: S1"></div>
+        <div class="field"><label for="categoria">Categoria</label><input id="categoria" value="S1" placeholder="ex: S1"></div>
         <div class="field"><label for="bag">Peso do bag / lote</label><input id="bag" readonly placeholder="Calculado pelo PME"><div class="hint">Preenchido automaticamente pelo peso calculado.</div></div>
         <div class="field"><label for="safra">Safra</label><input id="safra" value="2026/2027"></div>
         <div class="field"><label for="validade">Validade</label><input id="validade" value="Dezembro, 2027" readonly></div>
