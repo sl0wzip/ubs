@@ -1,4 +1,4 @@
-# Sementes Mamã — Gerador e gestão de lotes
+# Sementes Manã — Gerador e Gestão de Lotes
 
 Aplicação web para montar e validar códigos de lote, consultar histórico, gerar etiquetas e folhetos PDF e administrar registros.
 
