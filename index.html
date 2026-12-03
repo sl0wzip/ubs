@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ferramenta local para gerar, validar e documentar lotes de sementes.">
+<meta name="theme-color" content="#176b45">
+<title>Sementes Mamã | Gerador de Lotes</title>
+<style>
+:root{--green:#176b45;--green2:#e9f4ed;--ink:#17251d;--muted:#68766e;--line:#dce6df;--bg:#f4f7f4;--white:#fff;--warn:#a45b12;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,52px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}.mark{width:42px;height:42px;object-fit:contain;display:block;flex:0 0 auto}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.08em;margin-top:2px}
+header .version{font-size:12px;color:var(--muted)}
+main{max-width:1220px;margin:30px auto;padding:0 20px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:800}.intro h1{font-size:clamp(25px,4vw,34px);margin:6px 0 5px;letter-spacing:-.04em}.intro p{margin:0;color:var(--muted);max-width:620px;line-height:1.5}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:18px;align-items:start}.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 5px 18px #193c2510}.card h2{font-size:16px;margin:0 0 18px;letter-spacing:-.02em}.section-title{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px}.section-title strong{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.section-title span{font-size:11px;color:#87938b}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;font-weight:750;color:#59675f;margin:0 0 6px;letter-spacing:.045em;text-transform:uppercase}
+input{width:100%;height:43px;border:1px solid #d4dfd7;border-radius:10px;padding:0 12px;font:inherit;color:var(--ink);background:#fff;outline:none;transition:.15s}input:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4518}input::placeholder{color:#a1aca5}
+.hint{font-size:11px;color:#849188;margin-top:5px}.codepanel{margin-top:18px;background:#f1f7f2;border:1px solid #dcebe0;border-radius:14px;padding:16px}.codehead{display:flex;justify-content:space-between;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#607168;font-weight:800}.code{font:700 clamp(21px,3vw,28px) ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.025em;margin:9px 0 6px;overflow-wrap:anywhere}.code-meta{font-size:12px;color:#66766c;display:flex;gap:14px;flex-wrap:wrap}.status{font-size:12px;margin-top:9px;font-weight:700}.status.ok{color:var(--green)}.status.warn{color:var(--warn)}.status.error{color:var(--red)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:10px;padding:12px 16px;font:700 13px Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;cursor:pointer;transition:.15s}.primary{background:var(--green);color:#fff}.primary:hover{background:#105638}.secondary{background:var(--green2);color:var(--green)}.ghost{background:#f3f5f3;color:#4e5c53}
+.previewbox{background:#f8faf8;border:1px dashed #cad8ce;border-radius:13px;padding:18px}.previewbox h3{font-size:13px;margin:0 0 12px}.preview-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e7ede8;font-size:12px}.preview-row:last-child{border:0}.preview-row span{color:var(--muted)}.preview-row b{text-align:right}
+.notice{font-size:11px;line-height:1.5;color:#78867d;margin-top:13px}.history{margin-top:18px}.history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.history-head h2{margin:0}.search{max-width:260px;height:37px;font-size:12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:#78867d;font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:11px 8px;border-bottom:1px solid #edf1ed}td.codecell{font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}td .actions button{padding:7px 9px;font-size:11px}.empty{padding:20px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{display:block}.intro .version{margin-top:12px}.card{padding:17px}}@media(max-width:480px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}header .version{display:none}main{padding:0 13px;margin:20px auto}}
+</style>
+
+<style>
+main{max-width:900px;margin:24px auto;padding:0 18px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}
+.page-head h1{font-size:25px;margin:3px 0 0;letter-spacing:-.04em}
+.subtle{font-size:12px;color:var(--muted)}
+.layout{display:block}
+.card{padding:18px;border-radius:14px;box-shadow:0 2px 10px #193c2508}
+.fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field.wide{grid-column:span 3}
+.field label{font-size:10px;margin-bottom:4px}
+input{height:39px;border-radius:8px;font-size:14px}
+.codepanel{margin-top:14px;padding:12px 14px;border-radius:11px}
+.code{font-size:24px;margin:6px 0 3px}
+.code-meta{display:none}
+.status{margin-top:5px}
+.actions{margin-top:12px}
+.notice{margin:8px 0 0}
+.more-fields{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.more-fields summary{font-size:12px;font-weight:700;color:var(--green);cursor:pointer}
+.extra-fields{margin-top:12px}
+.history{margin-top:14px}
+.history-head{margin-bottom:8px}
+.history-head h2{font-size:15px}
+@media(max-width:650px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.field.wide{grid-column:span 2}}
+@media(max-width:420px){main{padding:0 12px;margin:16px auto}.card{padding:13px}.fields{gap:9px}.page-head h1{font-size:22px}}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+<header><div class="brand"><img class="mark" src="data:image/webp;base64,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" alt="Logo Sementes Mamã"><div>SEMENTES MAMÃ<small>GESTÃO DE LOTES</small></div></div><div class="version">Versão 0.15 · Gestão compartilhada</div></header>
+<main>
+  <div class="page-head">
+    <div><div class="eyebrow">Beneficiamento</div><h1>Gerador de lotes</h1></div>
+    <span class="subtle">Novo cadastro</span>
+  </div>
+
+  <section class="card">
+    <div class="fields">
+      <div class="field wide"><label for="cultivar">Cultivar</label><input id="cultivar" placeholder="Digite o nome da cultivar"></div>
+      <div class="field"><label for="ano">Ano / safra código</label><input id="ano" value="I27" maxlength="4" placeholder="I27"></div>
+      <div class="field"><label for="cultCode">Código da cultivar</label><input id="cultCode" placeholder="802 ou 84KA"></div>
+      <div class="field"><label for="peneiraCode">Código da peneira</label><input id="peneiraCode" inputmode="numeric" placeholder="6000, 600 ou 525"></div>
+      <div class="field"><label for="peneira">Peneira</label><input id="peneira" placeholder="6,00"></div>
+      <div class="field"><label for="sequencia">Sequência</label><input id="sequencia" inputmode="numeric" placeholder="3"></div>
+      <div class="field"><label for="final">Final do lote</label><input id="final" placeholder="001"></div>
+      <div class="field"><label for="amostra">Peso da amostra (g)</label><input id="amostra" inputmode="decimal" placeholder="179,7"></div>
+      <div class="field"><label for="pme">PME / peso do lote (g)</label><input id="pme" readonly placeholder="Calculado automaticamente"></div>
+      <div class="field"><label for="campo">Campo</label><input id="campo" inputmode="numeric" placeholder="Número do campo"></div>
+    </div>
+
+    <details class="more-fields">
+      <summary>Outras informações do lote</summary>
+      <div class="fields extra-fields">
+        <div class="field"><label for="categoria">Categoria</label><input id="categoria" value="S1"></div>
+        <div class="field"><label for="bag">Peso do bag / lote</label><input id="bag" readonly placeholder="Calculado pelo PME"><div class="hint">Preenchido automaticamente pelo peso calculado.</div></div>
+        <div class="field"><label for="safra">Safra</label><input id="safra" value="2026/2027"></div>
+        <div class="field"><label for="validade">Validade</label><input id="validade" value="Dezembro, 2027" readonly></div>
+        <div class="field"><label for="data">Data</label><input id="data" type="date" lang="pt-BR"></div>
+        <div class="field wide"><label for="renasem">RENASEM</label><input id="renasem" value="GO-02876/2021"></div>
+      </div>
+    </details>
+
+    <div class="codepanel">
+      <div class="codehead"><span>Código do lote</span><span id="length">0 / 14</span></div>
+      <div class="code" id="code">Preencha os campos</div>
+      <div class="status" id="status">O código deve ter exatamente 14 caracteres.</div>
+      <div class="preview-row"><span>Quantidade de bags</span><b id="bagCount">—</b></div><div class="preview-row"><span>Total calculado</span><b id="bagTotal">—</b></div>
+    </div>
+    <div class="actions"><button class="primary" id="save">Salvar lote</button><button class="secondary" id="labelPdf">Visualizar etiqueta</button><button class="secondary" id="leafPdf">Visualizar folheto</button><button class="ghost" id="clear">Limpar</button></div>
+    <p class="notice" id="syncNotice">Configure o banco compartilhado (instruções no README) para sincronizar os lotes entre todos os usuários.</p>
+  </section>
+
+  <section class="card history">
+    <div class="history-head"><h2>Histórico</h2><input class="search" id="search" placeholder="Buscar cultivar ou código..."></div>
+    <div class="actions" style="margin:0 0 12px">
+      <input id="authEmail" type="email" aria-label="E-mail de acesso" placeholder="E-mail autorizado" style="max-width:240px">
+      <input id="authPassword" type="password" aria-label="Senha" placeholder="Senha" style="max-width:180px">
+      <button class="secondary" id="signIn">Entrar</button>
+      <button class="ghost" id="signOut">Sair</button>
+      <span class="subtle" id="authStatus" aria-live="polite">Banco compartilhado não configurado</span>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Cultivar</th><th>Código do lote</th><th>Origem</th><th>Ações</th></tr></thead><tbody id="history"></tbody></table></div>
+  </section>
+</main>
+<div id="pdfModal" class="pdf-modal" aria-hidden="true">
+ <div class="pdf-dialog"><div class="pdf-toolbar"><strong id="pdfTitle">Pré-visualização</strong><div><button class="secondary" id="printPdf">Imprimir</button><button class="ghost" id="closePdf">Fechar</button></div></div><iframe id="pdfFrame" title="Pré-visualização do documento"></iframe></div>
+</div>
+<style>
+.pdf-modal{display:none;position:fixed;inset:0;z-index:99;background:#101b16b8;padding:3vh 3vw}.pdf-modal.open{display:flex}.pdf-dialog{background:#fff;border-radius:14px;display:flex;flex-direction:column;width:min(1100px,100%);height:94vh;margin:auto;overflow:hidden}.pdf-toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);gap:10px}.pdf-toolbar>div{display:flex;gap:8px}.pdf-toolbar button{padding:9px 13px}.pdf-dialog iframe{border:0;width:100%;flex:1;min-height:0;background:#e8ece9}
+</style>
+<script>
+let base = [];
+let remoteLots = [];
+let supabaseClient = null;
+let currentUser = null;
+let editingId = null;
+const SUPABASE_URL = 'COLE_A_URL_DO_SEU_PROJETO';
+const SUPABASE_ANON_KEY = 'COLE_A_CHAVE_ANON_PUBLICA';
+const $=id=>document.getElementById(id);
+const LABEL_PDF='./assets/etiqueta.pdf';
+const LEAFLET_PDF='./assets/folheto.pdf';
+const ids=['cultivar','ano','cultCode','peneiraCode','peneira','sequencia','final','amostra','categoria','safra','validade','data','campo','renasem'];
+const get=id=>$(id).value.trim();
+const numberBR = value => Number(String(value||'').replace(/\\./g,'').replace(',','.'));
+function formatSieve(raw){
+ const digits=String(raw||'').replace(/\\D/g,'');
+ if(!digits) return '';
+ if(digits.length===4) return (Number(digits)/1000).toFixed(2).replace('.',',');
+ if(digits.length===3) return (Number(digits)/100).toFixed(2).replace('.',',');
+ return '';
+}
+const digitsOnly = s => String(s||'').trim();
+function saved(){try{return JSON.parse(localStorage.getItem('mama_lotes_v01')||'[]')}catch(e){return []}}
+function allLots(){return [...base,...saved(),...remoteLots.map(x=>({...x.data,id:x.id}))];}
+function configureBackend(){
+  if(!window.supabase?.createClient || SUPABASE_URL.startsWith('COLE_') || SUPABASE_ANON_KEY.startsWith('COLE_')){
+    $('syncNotice').textContent='Banco compartilhado ainda não configurado. Consulte SUPABASE_SETUP.md e README.md.';
+    $('authStatus').textContent='Banco compartilhado não configurado';
+    return;
+  }
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  supabaseClient.auth.onAuthStateChange(async (_event, session)=>{
+    currentUser=session?.user||null;
+    $('authStatus').textContent=currentUser?`Conectado: ${currentUser.email}`:'Entre com seu usuário';
+    $('signIn').disabled=!!currentUser;
+    $('signOut').disabled=!currentUser;
+    await loadRemoteLots();
+  });
+}
+async function loadRemoteLots(){
+  if(!supabaseClient||!currentUser){remoteLots=[];renderHistory();return;}
+  const {data,error}=await supabaseClient.from('lotes').select('id,data,created_at,updated_at').order('created_at',{ascending:false});
+  if(error){console.error(error);$('syncNotice').textContent='Falha ao carregar o banco compartilhado: '+error.message;return;}
+  remoteLots=data||[];$('syncNotice').textContent='Sincronização ativa: os lotes são compartilhados entre usuários autenticados.';render(); 
+}
+async function signIn(){
+  if(!supabaseClient){alert('Configure a URL e a chave pública do Supabase conforme o README.');return;}
+  const email=$('authEmail').value.trim(),password=$('authPassword').value;
+  if(!email||!password){alert('Informe e-mail e senha.');return;}
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)alert('Não foi possível entrar: '+error.message);
+}
+async function signOut(){if(supabaseClient)await supabaseClient.auth.signOut();}
+function formData(){
+  const item=Object.fromEntries(ids.map(k=>[k,get(k)]));
+  item.pme=$('pme').value;item.bag=$('bag').value;item.lote=compose();return item;
+}
+function compose(){return [get('ano'),get('peneiraCode'),get('cultCode'),get('sequencia'),get('final')].join('')}
+function render(sourceId){
+ const sieveCode=get('peneiraCode');
+ const formattedSieve=formatSieve(sieveCode);
+ if(sourceId==='peneiraCode' && formattedSieve) $('peneira').value=formattedSieve;
+ const sample=numberBR(get('amostra'));
+ $('pme').value=Number.isFinite(sample)&&sample>0?(Math.floor(sample*5)+((sample*5-Math.floor(sample*5))>=0.6?1:0)).toLocaleString('pt-BR'):'';
+ $('bag').value=$('pme').value;
+ const code=compose(), complete=[get('ano'),get('peneiraCode'),get('cultCode'),get('sequencia'),get('final')].every(Boolean);
+ const all=allLots(), duplicate=code.length>0&&all.some(x=>x.lote===code&&(!editingId||x.id!==editingId));
+ $('code').textContent=complete?code:'Preencha os campos do lote';
+ $('length').textContent=`${code.length} / 14 caracteres`;
+ $('status').className='status '+(duplicate?'error':!complete?'':code.length===14?'ok':'warn');
+ $('status').textContent=duplicate?'Este código já consta no histórico.':!complete?'Preencha os cinco componentes do código.':code.length===14?'Código com 14 caracteres.':`Código com ${code.length} caracteres; precisa ter 14.`;
+
+ const pmeValue=numberBR($('pme').value); const bagCount=pmeValue>850?22:(pmeValue>0?28:0); $('bagCount').textContent=bagCount?`${bagCount} bags`: '—'; $('bagTotal').textContent=bagCount?`${(pmeValue*bagCount).toLocaleString('pt-BR')} kg`: '—';
+ renderHistory();
+ return {code,complete,duplicate};
+}
+function renderHistory(){
+ const q=$('search').value.toLowerCase();
+ const rows=[
+   ...remoteLots.map(x=>({...x.data,id:x.id,origem:'Banco compartilhado',remote:true})),
+   ...saved().map(x=>({...x,origem:'Este navegador',remote:false})),
+   ...base.map(x=>({...x,origem:'Base histórica',remote:false,legacy:true}))
+ ].filter(x=>(String(x.cultivar||'')+' '+String(x.lote||'')).toLowerCase().includes(q));
+ $('history').innerHTML=rows.slice(0,200).map(x=>`<tr>
+ <td>${escapeHtml(x.cultivar||'')}</td><td class="codecell">${escapeHtml(x.lote||'')}</td><td>${escapeHtml(x.origem)}</td>
+ <td><div class="actions" style="margin:0;flex-wrap:nowrap">
+ <button class="secondary" data-edit="${escapeHtml(x.id??'')}" data-code="${escapeHtml(x.lote||'')}" data-origin="${x.remote?'remote':x.legacy?'legacy':'local'}">Editar</button>
+ <button class="ghost" data-delete="${escapeHtml(x.id??'')}" data-code="${escapeHtml(x.lote||'')}" data-origin="${x.remote?'remote':x.legacy?'legacy':'local'}">Excluir</button>
+ </div></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Nenhum lote encontrado.</td></tr>';
+ $('history').querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>editLot(btn.dataset.origin,btn.dataset.id,btn.dataset.code)));
+ $('history').querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteLot(btn.dataset.origin,btn.dataset.id,btn.dataset.code)));
+}
+function findLot(origin,id,code){
+ if(origin==='remote')return remoteLots.find(x=>String(x.id)===String(id))?.data;
+ if(origin==='local')return saved().find(x=>x.lote===code);
+ return base.find(x=>x.lote===code);
+}
+function fillForm(item){
+ if(!item)return;
+ ids.forEach(k=>{if($(k))$(k).value=item[k]??'';});
+ $('ano').value=item.ano??'I27';$('categoria').value=item.categoria??'S1';
+ $('safra').value=item.safra??'2026/2027';$('renasem').value=item.renasem??'GO-02876/2021';
+ editingId=item.id??null;
+ $('save').textContent=editingId?'Atualizar lote':'Salvar lote';
+ render();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function editLot(origin,id,code){
+ const item=findLot(origin,id,code);
+ if(!item)return alert('Não foi possível localizar este lote.');
+ if(origin==='legacy'&&!supabaseClient) return alert('Para editar a base histórica para todos os usuários, configure o banco compartilhado e importe os registros conforme SUPABASE_SETUP.md.');
+ if(origin==='remote'&&!currentUser)return alert('Entre no sistema para editar lotes compartilhados.');
+ fillForm({...item,id:origin==='remote'?id:null});
+ if(origin==='legacy')alert('A base histórica original é preservada. Para editar globalmente, importe-a para o banco compartilhado primeiro.');
+}
+async function deleteLot(origin,id,code){
+ if(!confirm(`Tem certeza de que deseja excluir o lote ${code}?`))return;
+ if(origin==='remote'){
+   if(!supabaseClient||!currentUser)return alert('Entre no sistema para excluir lotes compartilhados.');
+   const {error}=await supabaseClient.from('lotes').delete().eq('id',id);
+   if(error)return alert('Erro ao excluir: '+error.message);
+   await loadRemoteLots();alert('Lote excluído para todos os usuários.');
+ }else if(origin==='local'){
+   const next=saved().filter(x=>x.lote!==code);localStorage.setItem('mama_lotes_v01',JSON.stringify(next));render();
+ }else{
+   alert('A base histórica publicada é somente leitura. Importe-a para o banco compartilhado usando SUPABASE_SETUP.md para permitir edição e exclusão global.');
+ }
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function save(){
+ const r=render();
+ if(!r.complete){alert('Preencha todos os componentes do código.');return}
+ if(r.code.length!==14){alert('O código precisa ter exatamente 14 caracteres.');return}
+ if(r.duplicate){alert('Este código já existe no histórico.');return}
+ const item=formData();item.atualizadoEm=new Date().toISOString();
+ if(editingId){
+   if(!supabaseClient||!currentUser){alert('Para atualizar um lote compartilhado, entre no sistema.');return;}
+   const {error}=await supabaseClient.from('lotes').update({data:item,updated_at:new Date().toISOString()}).eq('id',editingId);
+   if(error){alert('Não foi possível atualizar: '+error.message);return;}
+   editingId=null;$('save').textContent='Salvar lote';await loadRemoteLots();alert('Lote atualizado para todos os usuários.');clearForm();return;
+ }
+ if(supabaseClient&&currentUser){
+   const {error}=await supabaseClient.from('lotes').insert({data:item});
+   if(error){alert('Não foi possível salvar no banco compartilhado: '+error.message);return;}
+   await loadRemoteLots();alert('Lote salvo e compartilhado com todos os usuários.');
+ }else{
+   const h=saved();item.criadoEm=new Date().toISOString();h.unshift(item);localStorage.setItem('mama_lotes_v01',JSON.stringify(h));render();
+   alert('Lote salvo somente neste navegador. Entre no banco compartilhado para disponibilizá-lo a todos.');
+ }
+ clearForm();
+}
+function clearForm(){editingId=null;$('save').textContent='Salvar lote';ids.forEach(k=>$(k).value='');$('ano').value='I27';$('categoria').value='S1';$('safra').value='2026/2027';$('renasem').value='GO-02876/2021';render();}
+async function loadBaseData(){
+ if(supabaseClient){render();return;}
+ try{
+  const response=await fetch('./data/lotes-base.local.json');
+  if(response.ok){const data=await response.json();if(Array.isArray(data))base=data;}
+ }catch(error){console.info('Base histórica local não carregada; seguindo sem ela.',error);}
+ render();
+}
+ids.forEach(id=>$(id).addEventListener('input',()=>render(id)));
+
+async function loadPdfTemplate(path){
+ const filename=String(path).split('/').pop();
+ const candidates=[path,`./${filename}`,`./assets/${filename}`].filter((v,i,a)=>a.indexOf(v)===i);
+ let lastError=null;
+ for(const candidate of candidates){
+  try{
+   const response=await fetch(candidate);
+   if(response.ok)return new Uint8Array(await response.arrayBuffer());
+   lastError=new Error(`${candidate} (${response.status})`);
+  }catch(error){lastError=error;}
+ }
+ throw new Error(`Não foi possível carregar ${filename}. Confira se o PDF foi enviado ao GitHub na pasta principal ou em assets. Última tentativa: ${lastError?.message||lastError}`);
+}
+let currentPdfUrl=null;
+function showPdf(bytes,title){const blob=new Blob([bytes],{type:'application/pdf'});if(currentPdfUrl)URL.revokeObjectURL(currentPdfUrl);currentPdfUrl=URL.createObjectURL(blob);$('pdfFrame').src=currentPdfUrl;$('pdfTitle').textContent=title;$('pdfModal').classList.add('open');$('pdfModal').setAttribute('aria-hidden','false')}
+function closePdf(){ $('pdfModal').classList.remove('open');$('pdfModal').setAttribute('aria-hidden','true');$('pdfFrame').src='about:blank';if(currentPdfUrl){URL.revokeObjectURL(currentPdfUrl);currentPdfUrl=null}}
+$('closePdf').addEventListener('click',closePdf);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('pdfModal').classList.contains('open'))closePdf()});$('pdfModal').addEventListener('click',e=>{if(e.target===$('pdfModal'))closePdf()});$('printPdf').addEventListener('click',()=>{const f=$('pdfFrame');f.contentWindow?.focus();f.contentWindow?.print()});
+function requiredLot(){const r=render();if(!r.complete||r.code.length!==14||r.duplicate){alert('Confira o código: deve ter 14 caracteres e não pode estar duplicado.');return null}return r.code}
+function folhetoDate(v){const s=String(v||'').trim();const m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return m[3]+'/'+m[2]+'/'+m[1];return s.replace(/[^0-9/.-]/g,'')}
+$('labelPdf').addEventListener('click',async()=>{try{const lot=requiredLot();if(!lot)return;if(!window.PDFLib)throw new Error('Biblioteca PDF não carregou. Verifique a conexão com a internet e recarregue a página.');const {PDFDocument,StandardFonts}=PDFLib;const pdf=await PDFDocument.load(await loadPdfTemplate(LABEL_PDF));const bold=await pdf.embedFont(StandardFonts.HelveticaBold);const form=pdf.getForm();const vals={RENASEM:get('renasem'),LOTE:lot,CATEGORIA:get('categoria'),PENEIRA:get('peneira')||formatSieve(get('peneiraCode')),CULTIVAR:get('cultivar')+(get('campo')?' - CAMPO: '+get('campo'):''), 'TAMANHO DO BAG':(get('bag')?'PL - '+get('bag')+' KG':'')};for(const [k,v] of Object.entries(vals)){if(v){try{form.getTextField(k).setText(String(v))}catch(fieldError){console.warn('Campo não encontrado no modelo de etiqueta:',k,fieldError)}}}form.updateFieldAppearances(bold);showPdf(await pdf.save(),`Etiqueta — ${lot}`)}catch(e){console.error('Erro ao gerar etiqueta:',e);alert('Falha ao gerar etiqueta: '+(e?.message||e))}});
+$('leafPdf').addEventListener('click',async()=>{try{const lot=requiredLot();if(!lot)return;if(!window.PDFLib)throw new Error('Biblioteca PDF não carregou. Verifique a conexão com a internet e recarregue a página.');const {PDFDocument,rgb,StandardFonts}=PDFLib;const pdf=await PDFDocument.load(await loadPdfTemplate(LEAFLET_PDF));const font=await pdf.embedFont(StandardFonts.HelveticaBold);const p=pdf.getPages()[0];const H=p.getHeight();
+// Limpa apenas as áreas ocupadas pelos textos variáveis do modelo original.
+const fields=[
+ {box:[190,286,410,336],text:get('cultivar').toUpperCase(),size:46,center:true},
+ {box:[80,354,515,404],text:lot,size:46,center:true},
+ {box:[110,437,505,476],text:(get('peneira')||formatSieve(get('peneiraCode')))+'mm                  '+(get('pme')||'')+'KG',size:36,center:true},
+ {box:[120,521,165,565],text:get('categoria').toUpperCase(),size:40,center:true},
+ {box:[355,521,548,565],text:get('safra'),size:40,center:true},
+ {box:[96,600,338,640],text:'Dezembro, 2027',size:28,center:true},
+ {box:[340,600,571,640],text:folhetoDate(get('data')),size:30,center:true},
+ {box:[96,680,507,720],text:get('renasem')+(get('campo')?'               '+get('campo'):''),size:36,center:true}
+];
+for(const f of fields){const [x0,y0,x1,y1]=f.box;p.drawRectangle({x:x0,y:H-y1,width:x1-x0,height:y1-y0,color:rgb(1,1,1)});if(!f.text.trim())continue;let size=f.size;while(font.widthOfTextAtSize(f.text,size)>x1-x0-8&&size>12)size-=1;let x=f.center?x0+(x1-x0-font.widthOfTextAtSize(f.text,size))/2:x0+5;let y=H-y1+(y1-y0-size)/2+2;p.drawText(f.text,{x,y,size,font,color:rgb(0,0,0),maxWidth:x1-x0-8})}
+showPdf(await pdf.save(),`Folheto — ${lot}`)}catch(e){console.error('Erro ao gerar folheto:',e);alert('Falha ao gerar folheto: '+(e?.message||e))}});
+
+$('search').addEventListener('input',renderHistory);$('save').addEventListener('click',save);$('clear').addEventListener('click',clearForm);$('peneiraCode').addEventListener('change',()=>render('peneiraCode'));
+$('signIn').addEventListener('click',signIn);$('signOut').addEventListener('click',signOut);
+configureBackend();loadBaseData();
+</script>
+</body></html>
